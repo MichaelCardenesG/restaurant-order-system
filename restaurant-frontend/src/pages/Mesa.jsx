@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Client } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 
-const BACKEND_URL = "http://localhost:8080";
+import { BACKEND_URL } from "../config";
 
 function Mesa() {
   const [mesaNumero, setMesaNumero] = useState("");

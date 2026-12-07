@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
-const BACKEND_URL = "http://localhost:8080";
+import { BACKEND_URL } from "../config";
 
 function Admin() {
 

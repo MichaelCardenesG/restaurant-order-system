@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-const BACKEND_URL = "http://localhost:8080";
+import { BACKEND_URL } from "../config";
 
 function HistorialPedidos() {
   const [historial, setHistorial] = useState([]);

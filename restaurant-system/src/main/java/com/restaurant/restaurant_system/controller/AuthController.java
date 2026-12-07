@@ -1,6 +1,7 @@
 package com.restaurant.restaurant_system.controller;
 
 import com.restaurant.restaurant_system.security.JwtService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,13 +13,16 @@ public class AuthController {
 
     private final JwtService jwtService;
 
-    // Hardcoded admin credentials for now
-    // These will be moved to the database later
-    private static final String ADMIN_USERNAME = "admin";
-    private static final String ADMIN_PASSWORD = "admin123";
+    // Admin credentials come from ADMIN_USERNAME / ADMIN_PASSWORD env vars
+    private final String adminUsername;
+    private final String adminPassword;
 
-    public AuthController(JwtService jwtService) {
+    public AuthController(JwtService jwtService,
+                          @Value("${app.admin.username}") String adminUsername,
+                          @Value("${app.admin.password}") String adminPassword) {
         this.jwtService = jwtService;
+        this.adminUsername = adminUsername;
+        this.adminPassword = adminPassword;
     }
 
     @PostMapping("/login")
@@ -27,7 +31,7 @@ public class AuthController {
         String password = credentials.get("password");
 
         // Validate credentials
-        if (ADMIN_USERNAME.equals(username) && ADMIN_PASSWORD.equals(password)) {
+        if (adminUsername.equals(username) && adminPassword.equals(password)) {
             String token = jwtService.generateToken(username);
             return ResponseEntity.ok(Map.of("token", token));
         }

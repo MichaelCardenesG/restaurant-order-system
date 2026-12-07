@@ -3,7 +3,7 @@ import { Client } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 import HistorialPedidos from "../components/HistorialPedidos";
 
-const BACKEND_URL = "http://localhost:8080";
+import { BACKEND_URL } from "../config";
 
 function Cocina() {
   const [pedidos, setPedidos] = useState([]);
