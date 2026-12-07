@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { BACKEND_URL } from "../config";
+import { authFetch } from "../auth";
 
 function HistorialPedidos() {
   const [historial, setHistorial] = useState([]);
@@ -38,12 +38,13 @@ function HistorialPedidos() {
     if (mesaNumero) params.append("mesaNumero", mesaNumero);
 
     setCargando(true);
-    fetch(`${BACKEND_URL}/pedidos/historial?${params.toString()}`)
+    authFetch(`/pedidos/historial?${params.toString()}`)
       .then((res) => res.json())
       .then((data) => {
         setHistorial(data);
         setCargando(false);
-      });
+      })
+      .catch(() => setCargando(false));
   };
 
   const inputStyle = {

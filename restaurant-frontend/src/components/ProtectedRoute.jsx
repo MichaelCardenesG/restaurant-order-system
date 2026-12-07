@@ -1,11 +1,13 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
+import { sesionValida, getRol, rutaLogin } from "../auth";
 
-// Redirects to login if no token is found in sessionStorage
-function ProtectedRoute({ children }) {
-  const token = sessionStorage.getItem("adminToken");
+// Shows the page only if the user is logged in with one of the allowed roles.
+// Otherwise redirects to that screen's login page.
+function ProtectedRoute({ children, roles }) {
+  const location = useLocation();
 
-  if (!token) {
-    return <Navigate to="/admin/login" replace />;
+  if (!sesionValida() || !roles.includes(getRol())) {
+    return <Navigate to={rutaLogin(location.pathname)} replace />;
   }
 
   return children;

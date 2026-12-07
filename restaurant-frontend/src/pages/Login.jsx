@@ -2,8 +2,12 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { BACKEND_URL } from "../config";
+import { guardarSesion } from "../auth";
 
-function AdminLogin() {
+// Shared login screen for admin, waiter and kitchen.
+// `titulo` is the heading and `destino` the page to open after login.
+// `rolesPermitidos` are the roles that may open that page.
+function Login({ titulo, destino, rolesPermitidos }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -18,12 +22,13 @@ function AdminLogin() {
     })
       .then((res) => res.json())
       .then((data) => {
-        if (data.token) {
-          // Save token in memory (sessionStorage so it clears on tab close)
-          sessionStorage.setItem("adminToken", data.token);
-          navigate("/admin");
-        } else {
+        if (!data.token) {
           setError("Usuario o contraseña incorrectos");
+        } else if (!rolesPermitidos.includes(data.rol)) {
+          setError("Este usuario no tiene acceso a esta pantalla");
+        } else {
+          guardarSesion(data.token, data.rol);
+          navigate(destino);
         }
       })
       .catch(() => setError("Error al conectar con el servidor"));
@@ -50,7 +55,7 @@ function AdminLogin() {
           width: "300px",
         }}
       >
-        <h1 style={{ textAlign: "center", marginBottom: "24px" }}>⚙️ Admin</h1>
+        <h1 style={{ textAlign: "center", marginBottom: "24px" }}>{titulo}</h1>
 
         <input
           type="text"
@@ -112,4 +117,4 @@ function AdminLogin() {
   );
 }
 
-export default AdminLogin;
+export default Login;

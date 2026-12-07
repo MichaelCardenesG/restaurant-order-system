@@ -3,6 +3,7 @@ package com.restaurant.restaurant_system.security;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -55,32 +56,41 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
                 .authorizeHttpRequests(auth -> auth
-                        // Public endpoints - no authentication required
+                        // Public: login and WebSocket handshake
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/ws/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/productos").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/mesas").permitAll()
+                        .requestMatchers("/error").permitAll()
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+                        // Public: customer table screen (/mesa) reads the menu,
+                        // places orders and calls the waiter
+                        .requestMatchers(HttpMethod.GET, "/productos", "/mesas", "/categorias").permitAll()
                         .requestMatchers(HttpMethod.POST, "/pedidos").permitAll()
-                        .requestMatchers(HttpMethod.PATCH, "/pedidos/*/estado").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/pedidos/pendientes").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/pedidos/activos").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/pedidos/historial").permitAll()
                         .requestMatchers(HttpMethod.POST, "/mesas/*/llamar").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/categorias").permitAll()
 
+                        // Staff: waiter and kitchen screens (admin can too)
+                        .requestMatchers(HttpMethod.GET, "/pedidos", "/pedidos/**")
+                            .hasAnyRole("ADMIN", "CAMARERO", "COCINA")
+                        .requestMatchers(HttpMethod.PATCH, "/pedidos/*/estado")
+                            .hasAnyRole("ADMIN", "CAMARERO", "COCINA")
 
-                        // Admin endpoints - require authentication
-                        .requestMatchers(HttpMethod.POST, "/productos").authenticated()
-                        .requestMatchers(HttpMethod.PUT, "/productos/**").authenticated()
-                        .requestMatchers(HttpMethod.DELETE, "/productos/**").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/mesas").authenticated()
-                        .requestMatchers(HttpMethod.PUT, "/mesas/**").authenticated()
-                        .requestMatchers(HttpMethod.DELETE, "/mesas/**").authenticated()
-                        .requestMatchers(HttpMethod.PUT, "/categorias/**").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/categorias").authenticated()
-                        .requestMatchers(HttpMethod.DELETE, "/categorias/**").authenticated()
+                        // Admin only: manage tables, categories and products
+                        .requestMatchers(HttpMethod.POST, "/productos", "/mesas", "/categorias").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/productos/**", "/mesas/**", "/categorias/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/productos/**", "/mesas/**", "/categorias/**").hasRole("ADMIN")
 
+                        // Anything else requires a logged-in user
+                        .anyRequest().authenticated()
                 )
+
+                // Return 401 (not 403) when no valid token is sent
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(
+                        (request, response, authException) ->
+                        {
+                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                            response.setContentType("application/json");
+                            response.getWriter().write("{\"error\":\"No autorizado\"}");
+                        }))
 
                 // Add JWT filter before the default authentication filter
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);

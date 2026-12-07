@@ -28,10 +28,11 @@ public class JwtService {
         return Keys.hmacShaKeyFor(secret.getBytes());
     }
 
-    // Generate a JWT token for the given username
-    public String generateToken(String username) {
+    // Generate a JWT token for the given username and role
+    public String generateToken(String username, Rol rol) {
         return Jwts.builder()
                 .setSubject(username)
+                .claim("rol", rol.name())
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_MS))
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256)
@@ -41,6 +42,17 @@ public class JwtService {
     // Extract username from token
     public String extractUsername(String token) {
         return extractClaims(token).getSubject();
+    }
+
+    // Extract role from token (null for old tokens without a role)
+    public Rol extractRol(String token) {
+        String rol = extractClaims(token).get("rol", String.class);
+        if (rol == null) return null;
+        try {
+            return Rol.valueOf(rol);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     // Validate token - check signature and expiration

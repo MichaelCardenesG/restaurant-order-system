@@ -2,14 +2,12 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { BACKEND_URL } from "../config";
+import { authHeaders, cerrarSesion as borrarSesion } from "../auth";
 
 function Admin() {
 
   // Get stored JWT token for authenticated requests
-  const getAuthHeader = () => ({
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${sessionStorage.getItem("adminToken")}`,
-    });
+  const getAuthHeader = () => authHeaders();
 
   // Active tab: "mesas" or "productos"
   const [tabActiva, setTabActiva] = useState("mesas");
@@ -17,7 +15,7 @@ function Admin() {
   const navigate = useNavigate();
 
   const cerrarSesion = () => {
-    sessionStorage.removeItem("adminToken");
+    borrarSesion();
     navigate("/admin/login");
   };
 

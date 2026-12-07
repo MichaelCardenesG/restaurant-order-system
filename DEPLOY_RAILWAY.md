@@ -41,6 +41,10 @@ MYSQLPASSWORD=${{MySQL.MYSQLPASSWORD}}
 JWT_SECRET=<una cadena aleatoria de 40+ caracteres>
 ADMIN_USERNAME=<tu usuario admin>
 ADMIN_PASSWORD=<una contraseña fuerte>
+CAMARERO_USERNAME=<usuario de camarero>
+CAMARERO_PASSWORD=<contraseña de camarero>
+COCINA_USERNAME=<usuario de cocina>
+COCINA_PASSWORD=<contraseña de cocina>
 FRONTEND_URL=https://<dominio-del-frontend>.up.railway.app
 ```
 
@@ -93,8 +97,14 @@ VITE_API_URL=https://${{backend.RAILWAY_PUBLIC_DOMAIN}}
 - `SecurityConfig` / `CorsConfig` / `WebSocketConfig`: los orígenes permitidos vienen de `FRONTEND_URL` (antes solo `localhost:5173`, y el WebSocket aceptaba cualquiera).
 - `Dockerfile` en cada carpeta + `nginx.conf.template` para que `/cocina`, `/camarero`, etc. no den 404 al recargar.
 
-## Pendiente si El Taller lo va a usar de verdad
+## Pantallas y acceso
 
-Crear pedidos y cambiar su estado no requieren login. Con la app en internet,
-cualquiera con el enlace podría hacerlo. Para uso real: roles (admin / camarero / cocina)
-con login, que ya está en "Future Improvements".
+| Pantalla | Login | Quién entra |
+|---|---|---|
+| `/mesa` | No (pública) | Clientes desde la tableta de la mesa |
+| `/camarero` | `/camarero/login` | Usuario CAMARERO o ADMIN |
+| `/cocina` | `/cocina/login` | Usuario COCINA o ADMIN |
+| `/admin` | `/admin/login` | Solo ADMIN |
+
+La sesión dura 24 horas o hasta pulsar "Cerrar sesión".
+En local, sin variables, los usuarios son `admin/admin123`, `camarero/camarero123` y `cocina/cocina123`.

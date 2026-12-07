@@ -4,6 +4,8 @@ import SockJS from "sockjs-client";
 import HistorialPedidos from "../components/HistorialPedidos";
 
 import { BACKEND_URL } from "../config";
+import { authFetch, cerrarSesion } from "../auth";
+import { useNavigate } from "react-router-dom";
 
 function Cocina() {
   const [pedidos, setPedidos] = useState([]);
@@ -16,15 +18,22 @@ function Cocina() {
               return "#ffffff";
             };
   const [tabActiva, setTabActiva] = useState("activos");
+  const navigate = useNavigate();
+
+  const salir = () => {
+    cerrarSesion();
+    navigate("/cocina/login");
+  };
 
 
 
 
   useEffect(() => {
     // Cargar pedidos pendientes al inicio
-    fetch(`${BACKEND_URL}/pedidos/activos`)
+    authFetch("/pedidos/activos")
       .then((res) => res.json())
-      .then((data) => setPedidos(data));
+      .then((data) => setPedidos(data))
+      .catch(() => {});
 
 
 
@@ -55,16 +64,20 @@ function Cocina() {
   }, []);
 
   const cambiarEstado = (pedidoId, nuevoEstado) => {
-    fetch(`${BACKEND_URL}/pedidos/${pedidoId}/estado?estado=${nuevoEstado}`, {
+    authFetch(`/pedidos/${pedidoId}/estado?estado=${nuevoEstado}`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ estado: nuevoEstado }),
-    });
+    }).catch(() => {});
   };
 
   return (
     <div style={{ padding: "20px", fontFamily: "sans-serif" }}>
-      <h1>🍳 Vista Cocina</h1>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <h1>🍳 Vista Cocina</h1>
+        <button onClick={salir} style={{ padding: "8px 16px", borderRadius: "6px", border: "1px solid #ccc", background: "#fff", cursor: "pointer" }}>
+          🚪 Cerrar sesión
+        </button>
+      </div>
 
       {/* Tabs */}
       <div style={{ display: "flex", gap: "8px", marginBottom: "24px" }}>

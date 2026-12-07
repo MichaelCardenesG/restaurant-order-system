@@ -4,6 +4,8 @@ import SockJS from "sockjs-client";
 import HistorialPedidos from "../components/HistorialPedidos";
 
 import { BACKEND_URL } from "../config";
+import { authFetch, cerrarSesion } from "../auth";
+import { useNavigate } from "react-router-dom";
 
 function Camarero() {
   const [tabActiva, setTabActiva] = useState("llamadas");
@@ -16,6 +18,12 @@ function Camarero() {
   const [mesaSeleccionada, setMesaSeleccionada] = useState("");
   const [carrito, setCarrito] = useState([]);
   const [mensajeExito, setMensajeExito] = useState("");
+  const navigate = useNavigate();
+
+  const salir = () => {
+    cerrarSesion();
+    navigate("/camarero/login");
+  };
 
   // Fetch mesas and productos on load
   useEffect(() => {
@@ -27,9 +35,10 @@ function Camarero() {
       .then((res) => res.json())
       .then(setProductos);
 
-    fetch(`${BACKEND_URL}/pedidos/activos`)
+    authFetch("/pedidos/activos")
       .then((res) => res.json())
-      .then(setPedidosActivos);
+      .then(setPedidosActivos)
+      .catch(() => {});
   }, []);
 
   // Connect to WebSocket for live updates
@@ -85,10 +94,9 @@ function Camarero() {
   };
   // Mark order as delivered by the waiter
   const entregarPedido = (pedidoId) => {
-    fetch(`${BACKEND_URL}/pedidos/${pedidoId}/estado?estado=ENTREGADO`, {
+    authFetch(`/pedidos/${pedidoId}/estado?estado=ENTREGADO`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-    });
+    }).catch(() => {});
   };
 
   // Add product to cart or increase quantity
@@ -186,7 +194,12 @@ function Camarero() {
 
   return (
     <div style={{ fontFamily: "sans-serif", padding: "20px", maxWidth: "900px", margin: "0 auto",  paddingBottom: "200px" }}>
-      <h1>🧑‍🍽️ Vista Camarero</h1>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <h1>🧑‍🍽️ Vista Camarero</h1>
+        <button onClick={salir} style={{ padding: "8px 16px", borderRadius: "6px", border: "1px solid #ccc", background: "#fff", cursor: "pointer" }}>
+          🚪 Cerrar sesión
+        </button>
+      </div>
 
       {/* Tabs */}
       <div style={{ display: "flex", gap: "8px", marginBottom: "24px" }}>
